@@ -1,0 +1,333 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Tejashri Pawar - Resume</title>
+    <meta name="author" content="Tejashri Pawar" />
+    <meta name="description" content="Resume of Tejashri Pawar, Technical Associate, Pune." />
+    <style>
+      /* The build script inlines these two files, so the PDF never depends on installed fonts. */
+      @font-face {
+        font-family: "Noto Serif";
+        font-style: normal;
+        font-weight: 400 700;
+        src: url("fonts/noto-serif.woff2") format("woff2");
+      }
+      @font-face {
+        font-family: "Noto Serif";
+        font-style: italic;
+        font-weight: 400 700;
+        src: url("fonts/noto-serif-italic.woff2") format("woff2");
+      }
+
+      @page {
+        size: A4;
+        margin: 0;
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      :root {
+        --green: #0b7a5e;
+        --amber: #e39a2d;
+        --text: #16181d;
+      }
+      html,
+      body {
+        width: 210mm;
+        height: 297mm;
+      }
+      body {
+        font-family: "Noto Serif", Cambria, Georgia, serif;
+        font-size: 9.7pt;
+        line-height: 1.46;
+        color: var(--text);
+        background: #fff;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .page {
+        display: flex;
+        flex-direction: column;
+        width: 210mm;
+        height: 297mm;
+        padding: 11mm 12.5mm 9.5mm;
+        overflow: hidden;
+      }
+
+      /* Header */
+      header {
+        text-align: center;
+        padding-bottom: 4.2mm;
+        border-bottom: 0.45mm solid var(--amber);
+      }
+      h1 {
+        font-size: 28pt;
+        font-weight: 700;
+        line-height: 1.1;
+        color: var(--green);
+      }
+      .role {
+        margin-top: 1.2mm;
+        font-size: 13.2pt;
+        font-weight: 700;
+      }
+      .contact {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 3.6mm;
+        margin-top: 2.6mm;
+        font-size: 9.7pt;
+        list-style: none;
+      }
+      .contact li {
+        display: flex;
+        align-items: center;
+        gap: 2.2mm;
+      }
+      .contact li + li::before {
+        content: "|";
+        margin-right: 1.4mm;
+      }
+      .contact svg {
+        width: 3.5mm;
+        height: 3.5mm;
+        fill: var(--text);
+        flex-shrink: 0;
+      }
+
+      /* Sections */
+      section {
+        margin-top: 5mm;
+      }
+      h2 {
+        display: flex;
+        align-items: center;
+        gap: 3.2mm;
+        margin-bottom: 2mm;
+        font-size: 14.2pt;
+        font-weight: 700;
+        line-height: 1.2;
+        color: var(--green);
+      }
+      h2::after {
+        content: "";
+        flex: 1;
+        height: 0.45mm;
+        margin-top: 1mm;
+        background: var(--amber);
+      }
+
+      /* Skills: label and value pairs in two columns */
+      .skills {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1.6mm 8mm;
+        padding-inline: 1mm;
+      }
+      .skills div {
+        display: grid;
+        grid-template-columns: 25mm 1fr;
+        gap: 2mm;
+      }
+      .skills dt {
+        font-weight: 700;
+      }
+
+      /* Experience and education entries */
+      .entry {
+        padding-inline: 1mm;
+      }
+      .entry + .entry {
+        margin-top: 3.6mm;
+      }
+      .line {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 6mm;
+      }
+      .name {
+        font-size: 11pt;
+        font-weight: 700;
+      }
+      .when {
+        flex-shrink: 0;
+        font-size: 10.6pt;
+        font-weight: 700;
+        white-space: nowrap;
+      }
+      .sub {
+        font-style: italic;
+      }
+      .entry ul {
+        margin-top: 1.1mm;
+        padding-left: 6mm;
+      }
+      .entry li {
+        padding-left: 1.6mm;
+        margin-bottom: 0.6mm;
+      }
+      .edu .entry + .entry {
+        margin-top: 2.2mm;
+      }
+      .edu .when {
+        font-size: 9.9pt;
+      }
+      .edu .sub {
+        font-style: normal;
+      }
+
+      /* Footer */
+      footer {
+        display: flex;
+        align-items: center;
+        gap: 6mm;
+        margin-top: auto;
+        padding: 3mm 1mm 0;
+        border-top: 0.45mm solid var(--amber);
+        font-size: 9.7pt;
+      }
+      footer span + span::before {
+        content: "|";
+        margin-right: 6mm;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="page">
+      <header>
+        <h1>Tejashri Pawar</h1>
+        <p class="role">Technical Associate</p>
+        <ul class="contact">
+          <li>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25c1.1.37 2.3.57 3.6.57a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1C10.6 21 3 13.4 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.3.2 2.5.57 3.6a1 1 0 0 1-.25 1z" /></svg>
+            +91 9921643508
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 4-8 5-8-5V6l8 5 8-5z" /></svg>
+            tejashripawar397@gmail.com
+          </li>
+          <li>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z" /></svg>
+            Pune, Maharashtra, India
+          </li>
+        </ul>
+      </header>
+
+      <section>
+        <h2>Professional Summary</h2>
+        <p>
+          Technical Associate with 2 years of professional experience across technical support and
+          administration, and an M.Sc. in Computer Science. Experienced in resolving support tickets within
+          defined timelines, monitoring daily incidents and service requests, and assisting users with system
+          access, login and application issues. Keen to build on this user-facing experience in client handling
+          and sales roles.
+        </p>
+      </section>
+
+      <section>
+        <h2>Skills</h2>
+        <dl class="skills">
+          <div>
+            <dt>Support</dt>
+            <dd>Ticket management, Incident monitoring, Application troubleshooting</dd>
+          </div>
+          <div>
+            <dt>Strengths</dt>
+            <dd>Problem solving, Teamwork, Time management, Adaptability</dd>
+          </div>
+          <div>
+            <dt>User Support</dt>
+            <dd>System access, Login issues, Software installation</dd>
+          </div>
+          <div>
+            <dt>Languages</dt>
+            <dd>English, Hindi, Marathi</dd>
+          </div>
+          <div>
+            <dt>Tools</dt>
+            <dd>Microsoft Excel, Microsoft Word, Google Sheets, Ticketing tools</dd>
+          </div>
+          <div>
+            <dt>Hobbies</dt>
+            <dd>Learning new technologies, Listening to music, Travelling</dd>
+          </div>
+        </dl>
+      </section>
+
+      <section>
+        <h2>Professional Experience</h2>
+        <div class="entry">
+          <div class="line">
+            <span class="name">Deekshaa Infosystem Pvt. Ltd.</span>
+            <span class="when">Nov 2025 &ndash; Present</span>
+          </div>
+          <p class="sub">Technical Associate &ndash; Pune, India</p>
+          <ul>
+            <li>Handled and resolved technical support tickets within defined timelines.</li>
+            <li>Monitoring daily incident tickets and service requests using ticketing tools.</li>
+            <li>
+              Assisted users with system access, login issues, software installation and application
+              troubleshooting.
+            </li>
+            <li>Collaborated with cross-functional teams to ensure quick issue resolution.</li>
+          </ul>
+        </div>
+        <div class="entry">
+          <div class="line">
+            <span class="name">Daulat Pride India Pvt. Ltd.</span>
+            <span class="when">Jul 2024 &ndash; Oct 2025</span>
+          </div>
+          <p class="sub">Admin Assistant &ndash; Pune, India</p>
+          <ul>
+            <li>Accurately entered and updated large volumes of data into company software and spreadsheets.</li>
+            <li>Utilized tools such as Microsoft Excel and Google Sheets to manage data effectively.</li>
+            <li>Generated and distributed reports to management for analysis and decision-making.</li>
+            <li>Provided administrative support to senior management and the departmental team.</li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="edu">
+        <h2>Education</h2>
+        <div class="entry">
+          <div class="line">
+            <span class="name">M.Sc. (Computer Science)</span>
+            <span class="when">Aug 2024 &ndash; Jul 2026</span>
+          </div>
+          <p class="sub">Pune &middot; Percentage: 75.00%</p>
+        </div>
+        <div class="entry">
+          <div class="line">
+            <span class="name">B.Sc. (Computer Science)</span>
+            <span class="when">Aug 2021 &ndash; Jul 2024</span>
+          </div>
+          <p class="sub">Sangamner &middot; Percentage: 78.00%</p>
+        </div>
+        <div class="entry">
+          <div class="line">
+            <span class="name">HSC, Maharashtra State Board</span>
+            <span class="when">Jun 2020 &ndash; Apr 2021</span>
+          </div>
+          <p class="sub">Vadgaonpan &middot; Percentage: 68.40%</p>
+        </div>
+        <div class="entry">
+          <div class="line">
+            <span class="name">SSC, Maharashtra State Board</span>
+            <span class="when">Jun 2018 &ndash; Apr 2019</span>
+          </div>
+          <p class="sub">B.S.T. Vidyalaya &middot; Percentage: 65.40%</p>
+        </div>
+      </section>
+
+      <footer>
+        <span><b>Target Roles:</b> Technical Support, Client Handling, Sales</span>
+        <span><b>Location:</b> Pune, Maharashtra</span>
+      </footer>
+    </div>
+  </body>
+</html>
