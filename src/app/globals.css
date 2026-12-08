@@ -10,8 +10,9 @@
 @theme inline {
   --font-sans: var(--ff-sans), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-display: var(--ff-display), "Helvetica Neue", Arial, sans-serif;
-  --font-serif: var(--ff-serif), "Iowan Old Style", Georgia, serif;
-  --font-mono: var(--ff-mono), ui-monospace, "Cascadia Code", Menlo, monospace;
+  /* No serif or monospace on this site: these point at the two families above. */
+  --font-serif: var(--font-display);
+  --font-mono: var(--font-sans);
 }
 
 @theme {
@@ -148,20 +149,20 @@ body {
 
 @utility t-display {
   font-family: var(--font-display);
-  font-variation-settings: "wdth" 92, "opsz" 96;
   font-weight: 700;
-  line-height: 0.96;
-  letter-spacing: -0.012em;
+  line-height: 1.04;
+  letter-spacing: -0.025em;
   text-wrap: balance;
 }
 
 @utility t-eyebrow {
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: 0.72rem;
   line-height: 1.4;
-  letter-spacing: 0.16em;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
-  font-weight: 500;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }
 
 @utility t-lead {
@@ -170,11 +171,12 @@ body {
   text-wrap: pretty;
 }
 
+/* A quieter second voice inside a heading: same family, lighter weight. */
 @utility t-serif {
-  font-family: var(--font-serif);
-  font-style: italic;
-  font-weight: 400;
-  letter-spacing: -0.01em;
+  font-family: var(--font-display);
+  font-style: normal;
+  font-weight: 500;
+  letter-spacing: -0.02em;
 }
 
 /* Text painted with the brand gradient. */
@@ -203,15 +205,14 @@ body {
 
 /* The name: sized in container units so "TEJASHRI" spans the stage. */
 .hero-name {
-  font-size: 19.5cqw;
-  line-height: 0.84;
-  letter-spacing: 0;
-  font-variation-settings: "wdth" 100, "opsz" 96;
+  font-size: 21.5cqw;
+  line-height: 0.86;
+  letter-spacing: -0.03em;
 }
 @media (min-width: 64rem) {
   .hero-name {
     /* Also held back by the viewport height, so short laptop screens keep the buttons in view. */
-    font-size: min(15cqw, 23svh);
+    font-size: min(13.5cqw, 21svh);
   }
 }
 
@@ -585,6 +586,9 @@ body {
     .snap-track[data-arc] {
       --slide-w: 17.5rem;
       gap: 2.25rem;
+      /* More slides in view, so the outer ones drop further: keep the controls clear of them. */
+      padding-bottom: 9rem;
+      margin-bottom: -2.5rem;
     }
   }
   @media (min-width: 64rem) {

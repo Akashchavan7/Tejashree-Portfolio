@@ -2,26 +2,34 @@
 
 import {
   Children,
+  cloneElement,
+  isValidElement,
   useCallback,
-  type CSSProperties,
   useEffect,
   useRef,
   useState,
+  type CSSProperties,
   type PointerEvent,
+  type ReactElement,
   type ReactNode,
 } from "react";
 import { m, useReducedMotion, type Variants } from "framer-motion";
 import { ArrowLeft, ArrowRight, Pause, Play } from "lucide-react";
 import { cn, EASE } from "@/lib/utils";
 
-const track: Variants = {
-  hidden: {},
-  show: { transition: { staggerChildren: 0.07 } },
-};
+/** A looping row is rendered three times over; the visitor always sits in the middle copy. */
+const COPIES = 3;
 
+const track: Variants = { hidden: {}, show: {} };
+
+// Slides rise in one after another, starting from the one in view.
 const slide: Variants = {
   hidden: { opacity: 0, y: 36 },
-  show: { opacity: 1, y: 0, transition: { duration: 0.9, ease: EASE } },
+  show: (order: number = 0) => ({
+    opacity: 1,
+    y: 0,
+    transition: { duration: 0.9, ease: EASE, delay: Math.min(order, 8) * 0.07 },
+  }),
 };
 
 type SnapCarouselProps = {
@@ -42,15 +50,19 @@ type SnapCarouselProps = {
    * full width of the page for this.
    */
   arc?: boolean;
+  /** Go round endlessly: after the last slide comes the first again, in both directions. */
+  loop?: boolean;
   /** Extra classes for the row of controls, e.g. to keep it in the page column. */
   controlsClassName?: string;
 };
 
+type SlideElement = ReactElement<SnapSlideProps>;
+
 /**
  * A swipeable row built on native scroll snapping, so touch, trackpad and
  * keyboard all work without scripts. Scripts add the arrows, the progress
- * line, mouse dragging and the optional auto-slide. When the track is laid
- * out as a grid and has nothing to scroll, the controls remove themselves.
+ * line, mouse dragging, the loop and the optional auto-slide. When the track
+ * is laid out as a grid and has nothing to scroll, the controls remove themselves.
  */
 export function SnapCarousel({
   children,
@@ -60,15 +72,41 @@ export function SnapCarousel({
   focusIndex,
   gridColumns,
   arc = false,
+  loop = false,
   controlsClassName,
 }: SnapCarouselProps) {
   const trackRef = useRef<HTMLUListElement>(null);
   const lastFocus = useRef(focusIndex);
   const drag = useRef({ active: false, moved: false, startX: 0, startLeft: 0 });
+  const touching = useRef(false);
   const reduceMotion = useReducedMotion();
-  const count = Children.count(children);
 
-  const [state, setState] = useState({ active: 0, progress: 0, start: true, end: false, scrollable: false });
+  const items = Children.toArray(children).filter(isValidElement) as SlideElement[];
+  const count = items.length;
+  const copies = loop ? COPIES : 1;
+  /** Index of the first real slide: the start of the middle copy when looping. */
+  const home = loop ? count : 0;
+  const total = count * copies;
+
+  // The copies either side of the real slides are hidden from assistive technology.
+  const slides = Array.from({ length: copies }, (_, copy) =>
+    items.map((item, index) =>
+      cloneElement(item, {
+        key: `${copy}-${item.key ?? index}`,
+        clone: loop && copy !== 1,
+        order: Math.abs(copy * count + index - home),
+      }),
+    ),
+  ).flat();
+
+  const [state, setState] = useState({
+    active: home,
+    progress: 0,
+    start: !loop,
+    end: false,
+    scrollable: false,
+  });
+  const activeRef = useRef(home);
   const [playing, setPlaying] = useState(autoplay);
   const [held, setHeld] = useState(false);
 
@@ -81,60 +119,73 @@ export function SnapCarousel({
     return centred ? el.offsetLeft - (list.clientWidth - el.offsetWidth) / 2 : el.offsetLeft - padding;
   }, []);
 
+  /** The slide currently sitting at the snap position. */
+  const nearestIndex = useCallback(() => {
+    const list = trackRef.current;
+    if (!list) return 0;
+    let active = 0;
+    let nearest = Infinity;
+    Array.from(list.children).forEach((child, index) => {
+      const distance = Math.abs(offsetFor(child as HTMLElement) - list.scrollLeft);
+      if (distance < nearest) {
+        nearest = distance;
+        active = index;
+      }
+    });
+    return active;
+  }, [offsetFor]);
+
   const go = useCallback(
     (index: number) => {
       const list = trackRef.current;
-      const el = list?.children[Math.max(0, Math.min(count - 1, index))] as HTMLElement | undefined;
+      const el = list?.children[Math.max(0, Math.min(total - 1, index))] as HTMLElement | undefined;
       if (!list || !el) return;
       list.scrollTo({ left: offsetFor(el), behavior: reduceMotion ? "auto" : "smooth" });
     },
-    [count, offsetFor, reduceMotion],
+    [total, offsetFor, reduceMotion],
   );
 
-  // Track which slide leads, and how far along the row we are.
+  // Track which slide leads and how far along the row we are; when looping,
+  // quietly hop back to the middle copy each time the row comes to rest.
   useEffect(() => {
     const list = trackRef.current;
     if (!list) return;
     let frame = 0;
+    let settleTimer = 0;
 
     const measure = () => {
       frame = 0;
       const max = list.scrollWidth - list.clientWidth;
-      const slides = Array.from(list.children) as HTMLElement[];
-      // Distance between neighbouring slides, for the arc's unit of offset.
-      const pitch =
-        slides.length > 1 ? slides[1].offsetLeft - slides[0].offsetLeft : (slides[0]?.offsetWidth ?? 1);
-      const centre = list.scrollLeft + list.clientWidth / 2;
-      let active = 0;
-      let nearest = Infinity;
-      slides.forEach((child, index) => {
-        const distance = Math.abs(offsetFor(child) - list.scrollLeft);
-        if (distance < nearest) {
-          nearest = distance;
-          active = index;
-        }
-        child.dataset.active = "false";
-        if (arc) {
-          // Signed offset from the centre in slides, held to a few either side.
+      const els = Array.from(list.children) as HTMLElement[];
+      const active = nearestIndex();
+      if (arc) {
+        // Distance between neighbouring slides is the arc's unit of offset.
+        const pitch = els.length > 1 ? els[1].offsetLeft - els[0].offsetLeft : (els[0]?.offsetWidth ?? 1);
+        const centre = list.scrollLeft + list.clientWidth / 2;
+        els.forEach((child) => {
           const offset = Math.max(
             -3,
             Math.min(3, (child.offsetLeft + child.offsetWidth / 2 - centre) / pitch),
           );
           child.style.setProperty("--d", offset.toFixed(3));
           child.style.setProperty("--ad", Math.abs(offset).toFixed(3));
-        }
-      });
-      slides[active]?.setAttribute("data-active", "true");
+        });
+      }
+      els.forEach((child, index) => (child.dataset.active = String(index === active)));
+      activeRef.current = active;
+
       const along = max > 4 ? list.scrollLeft / max : 1;
       setState({
         active,
-        progress: arc
-          ? 1 / slides.length + (1 - 1 / slides.length) * along
-          : max > 4
-            ? (list.scrollLeft + list.clientWidth) / list.scrollWidth
-            : 1,
-        start: list.scrollLeft <= 4,
-        end: list.scrollLeft >= max - 4,
+        progress: loop
+          ? ((active % count) + 1) / count
+          : arc
+            ? 1 / count + (1 - 1 / count) * along
+            : max > 4
+              ? (list.scrollLeft + list.clientWidth) / list.scrollWidth
+              : 1,
+        start: !loop && list.scrollLeft <= 4,
+        end: !loop && list.scrollLeft >= max - 4,
         scrollable: max > 4,
       });
     };
@@ -142,19 +193,53 @@ export function SnapCarousel({
       if (!frame) frame = requestAnimationFrame(measure);
     };
 
+    // The copies are identical, so moving by exactly one copy's width is invisible.
+    const recentre = () => {
+      if (!loop || drag.current.active || touching.current || count === 0) return;
+      const els = list.children as HTMLCollectionOf<HTMLElement>;
+      const copyWidth = els[count].offsetLeft - els[0].offsetLeft;
+      const active = nearestIndex();
+      if (active < count) list.scrollLeft += copyWidth;
+      else if (active >= count * 2) list.scrollLeft -= copyWidth;
+    };
+    // "scrollend" is not sent reliably everywhere, so the row counts as at
+    // rest once it has been still for a moment, and no finger is on it.
+    const settle = () => {
+      window.clearTimeout(settleTimer);
+      settleTimer = window.setTimeout(recentre, 160);
+    };
+    const onScroll = () => {
+      schedule();
+      settle();
+    };
+    const onTouchEnd = () => {
+      touching.current = false;
+      settle();
+    };
+
+    if (loop && count > 0) {
+      const first = list.children[count] as HTMLElement | undefined;
+      if (first) list.scrollLeft = offsetFor(first);
+    }
     measure();
-    list.addEventListener("scroll", schedule, { passive: true });
+    list.addEventListener("scroll", onScroll, { passive: true });
+    list.addEventListener("touchend", onTouchEnd, { passive: true });
+    list.addEventListener("touchcancel", onTouchEnd, { passive: true });
     const resize = new ResizeObserver(schedule);
     resize.observe(list);
     return () => {
       cancelAnimationFrame(frame);
-      list.removeEventListener("scroll", schedule);
+      window.clearTimeout(settleTimer);
+      list.removeEventListener("scroll", onScroll);
+      list.removeEventListener("touchend", onTouchEnd);
+      list.removeEventListener("touchcancel", onTouchEnd);
       resize.disconnect();
     };
-  }, [arc, count, offsetFor]);
+  }, [arc, count, loop, nearestIndex, offsetFor]);
 
-  // Auto-slide: one card at a time, back to the start after the last. It waits
-  // while the pointer or focus is on the row, and while the row is off screen.
+  // Auto-slide: one card at a time. Without a loop it returns to the start
+  // after the last. It waits while the pointer or focus is on the row, and
+  // while the row is off screen.
   useEffect(() => {
     const list = trackRef.current;
     if (!list || !playing || held || reduceMotion || !state.scrollable) return;
@@ -166,20 +251,25 @@ export function SnapCarousel({
     const timer = window.setInterval(() => {
       if (!visible || document.hidden) return;
       const max = list.scrollWidth - list.clientWidth;
-      go(list.scrollLeft >= max - 4 ? 0 : state.active + 1);
+      go(!loop && list.scrollLeft >= max - 4 ? 0 : activeRef.current + 1);
     }, 2800);
     return () => {
       observer.disconnect();
       window.clearInterval(timer);
     };
-  }, [go, held, playing, reduceMotion, state.active, state.scrollable]);
+  }, [go, held, loop, playing, reduceMotion, state.scrollable]);
 
+  // Bring a slide into view on request, by the shortest way round.
   useEffect(() => {
     if (focusIndex === undefined || focusIndex === lastFocus.current) return;
     lastFocus.current = focusIndex;
     setPlaying(false);
-    go(focusIndex);
-  }, [focusIndex, go]);
+    const current = activeRef.current;
+    const target = Array.from({ length: copies }, (_, copy) => focusIndex + copy * count).reduce(
+      (best, index) => (Math.abs(index - current) < Math.abs(best - current) ? index : best),
+    );
+    go(target);
+  }, [copies, count, focusIndex, go]);
 
   // Mouse dragging. Touch already scrolls natively, so it is left alone.
   const onPointerDown = (event: PointerEvent<HTMLUListElement>) => {
@@ -206,13 +296,15 @@ export function SnapCarousel({
   };
   const endDrag = (event: PointerEvent<HTMLUListElement>) => {
     if (!drag.current.active) return;
+    const moved = drag.current.moved;
     drag.current.active = false;
     delete event.currentTarget.dataset.dragging;
+    if (moved) go(nearestIndex());
   };
 
   const step = (direction: 1 | -1) => {
     setPlaying(false);
-    go(state.active + direction);
+    go(activeRef.current + direction);
   };
 
   return (
@@ -242,15 +334,18 @@ export function SnapCarousel({
         onPointerMove={onPointerMove}
         onPointerUp={endDrag}
         onPointerCancel={endDrag}
-        onTouchStart={() => setPlaying(false)}
+        onTouchStart={() => {
+          touching.current = true;
+          setPlaying(false);
+        }}
       >
-        {children}
+        {slides}
       </m.ul>
 
       {state.scrollable ? (
         <div className={cn("relative z-10 mt-7 flex items-center gap-4 md:mt-9", controlsClassName)}>
           <p className="t-eyebrow shrink-0 tabular-nums text-ink-3" aria-hidden>
-            <span className="text-ink">{String(state.active + 1).padStart(2, "0")}</span> /{" "}
+            <span className="text-ink">{String((state.active % count) + 1).padStart(2, "0")}</span> /{" "}
             {String(count).padStart(2, "0")}
           </p>
 
@@ -297,11 +392,20 @@ export function SnapCarousel({
   );
 }
 
+type SnapSlideProps = {
+  children: ReactNode;
+  className?: string;
+  /** Set by SnapCarousel on the looping copies. */
+  clone?: boolean;
+  /** Set by SnapCarousel: how many slides away from the first one in view. */
+  order?: number;
+};
+
 /** One slide. The list item carries the snap point, the middle layer the entrance, the inner layer the arc. */
-export function SnapSlide({ children, className }: { children: ReactNode; className?: string }) {
+export function SnapSlide({ children, className, clone = false, order = 0 }: SnapSlideProps) {
   return (
-    <li className={cn("snap-slide", className)}>
-      <m.div variants={slide} className="h-full">
+    <li className={cn("snap-slide", className)} aria-hidden={clone || undefined}>
+      <m.div variants={slide} custom={order} className="h-full">
         <div className="snap-arc h-full">{children}</div>
       </m.div>
     </li>

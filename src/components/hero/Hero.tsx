@@ -166,7 +166,7 @@ export function Hero({ portrait }: { portrait: Portrait | null }) {
                 ))}
               </p>
               <p
-                className="hero-fade mt-6 hidden items-center gap-3 font-mono text-[0.78rem] text-mist-2 lg:flex"
+                className="hero-fade mt-6 hidden items-center gap-3 text-[0.82rem] font-medium text-mist-2 lg:flex"
                 style={delay(1.1)}
               >
                 <span aria-hidden className="signal-dot shrink-0" />

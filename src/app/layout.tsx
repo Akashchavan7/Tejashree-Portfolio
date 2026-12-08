@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
-import { Bricolage_Grotesque, Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
+import { Inter, Plus_Jakarta_Sans } from "next/font/google";
 import { PROFILE, SITE } from "@/data/profile";
 import { getPortrait } from "@/lib/portrait";
 import { jsonLd, structuredData } from "@/lib/seo";
@@ -13,24 +13,10 @@ import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import "./globals.css";
 
-const display = Bricolage_Grotesque({
-  subsets: ["latin"],
-  axes: ["opsz", "wdth"],
-  variable: "--ff-display",
-  display: "swap",
-});
+// Two families: Plus Jakarta Sans for headings and the name, Inter for everything else.
+const display = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--ff-display", display: "swap" });
 
-const serif = Instrument_Serif({
-  subsets: ["latin"],
-  weight: "400",
-  style: ["normal", "italic"],
-  variable: "--ff-serif",
-  display: "swap",
-});
-
-const sans = Geist({ subsets: ["latin"], variable: "--ff-sans", display: "swap" });
-
-const mono = Geist_Mono({ subsets: ["latin"], variable: "--ff-mono", display: "swap" });
+const sans = Inter({ subsets: ["latin"], variable: "--ff-sans", display: "swap" });
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -92,7 +78,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html
       lang="en"
-      className={`${display.variable} ${serif.variable} ${sans.variable} ${mono.variable}`}
+      className={`${display.variable} ${sans.variable}`}
       // Browser extensions add attributes to <html> before React hydrates.
       suppressHydrationWarning
     >

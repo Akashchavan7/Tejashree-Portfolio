@@ -213,7 +213,7 @@ export function SiteHeader() {
                         active === link.id ? "text-white" : "text-mist-2 hover:text-white",
                       )}
                     >
-                      <span className="w-5 font-mono text-[0.68rem] text-mist-3">
+                      <span className="w-5 text-[0.7rem] font-medium tabular-nums text-mist-3">
                         {String(index + 1).padStart(2, "0")}
                       </span>
                       {link.label}

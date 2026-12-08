@@ -58,7 +58,13 @@ export function Skills() {
   const [filter, setFilter] = useState<Filter>("all");
   // Choosing a group swings the arc round to its first skill and dims the rest.
   const focusIndex = useMemo(
-    () => (filter === "all" ? 0 : Math.max(0, SKILLS.findIndex((skill) => skill.group === filter))),
+    () =>
+      filter === "all"
+        ? 0
+        : Math.max(
+            0,
+            SKILLS.findIndex((skill) => skill.group === filter),
+          ),
     [filter],
   );
 
@@ -105,7 +111,14 @@ export function Skills() {
 
       {/* Full width, so the curve runs off both edges of the page. */}
       <div className="mt-10 md:mt-14">
-        <SnapCarousel label="Skills" arc autoplay focusIndex={focusIndex} controlsClassName="container-page">
+        <SnapCarousel
+          label="Skills"
+          arc
+          loop
+          autoplay
+          focusIndex={focusIndex}
+          controlsClassName="container-page"
+        >
           {SKILLS.map((skill, index) => {
             const Icon = ICONS[skill.icon];
             const dimmed = filter !== "all" && filter !== skill.group;
@@ -113,7 +126,10 @@ export function Skills() {
               <SnapSlide key={skill.id}>
                 <article
                   aria-label={`${skill.name}, ${index + 1} of ${SKILLS.length}`}
-                  className={cn("transition-[opacity,filter] duration-500", dimmed && "opacity-35 saturate-0")}
+                  className={cn(
+                    "transition-[opacity,filter] duration-500",
+                    dimmed && "opacity-35 saturate-0",
+                  )}
                 >
                   <div className="group relative flex aspect-[4/5] flex-col overflow-hidden rounded-[1.6rem] bg-night-900 p-6 text-mist shadow-[0_40px_70px_-34px_rgba(10,12,32,0.75)] ring-1 ring-white/10 md:p-7">
                     <div aria-hidden className={cn("absolute inset-0", GROUP_GLOW[skill.group])} />
